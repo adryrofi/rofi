@@ -5,25 +5,12 @@ import { useState, type FormEvent } from "react";
 const brands = ["Renault", "Nissan"] as const;
 type Brand = (typeof brands)[number];
 
-const nissanTicketText = `Salve,
-
-le token vanno richieste tramite Nages direttamente a Nissan.
-
-Se invece si tratta di interventi, richieste o malfunzionamenti su un'utenza La preghiamo di inserire lo zone manager in copia e indicarci:
-
-- Nome
-- Cognome
-- Indirizzo e-mail
-- Ruolo per l'accesso a Matrix (venditore, capo vendite)
-- Ruolo per l'accesso a PartnerSpace (Basic, Advanced, Premium, Top Premium)
-
-Grazie
-Distinti saluti`;
-
 const operationLabels = {
-  newToken: "nuova token",
-  reset: "reset token",
-  resend: "reinvio credenziali",
+  newToken: "Nuova Utenza (no need token)",
+  newTokenWithToken: "Nuova Utenza + Token",
+  reset: "Reset Utenza",
+  resend: "Reinvio Credenziali",
+  addRole: "Aggiungi Ruolo",
 };
 
 type Operation = keyof typeof operationLabels;
@@ -40,10 +27,15 @@ const emptyDealerValues: Partial<Record<string, string>> = Object.fromEntries(
   dealerFields.map(({ name }) => [name, ""]),
 );
 
-const renaultFields = [
+const newUserFields = [
   { name: "matrixRoles", label: "Ruoli Matrix", type: "text" },
   { name: "partnerSpaceRoles", label: "Ruolo PartnerSpace", type: "text" },
   { name: "address", label: "Indirizzo", type: "text" },
+];
+
+const addRoleFields = [
+  { name: "matrixRoles", label: "Ruoli PVF Matrix", type: "text" },
+  { name: "partnerSpaceRoles", label: "Ruoli Partnerspace", type: "text" },
 ];
 
 const choices = Object.keys(operationLabels) as Operation[];
@@ -69,14 +61,17 @@ export default function TokenForm() {
   const [firstTitle, setFirstTitle] = useState("");
   const [title, setTitle] = useState("");
   const [phrase, setPhrase] = useState("");
+  const [nissanInfoText, setNissanInfoText] = useState<string | null>(null);
   const [askingInfo, setAskingInfo] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
-  const isNewToken = selected === "newToken";
+  const needsToken = selected === "newTokenWithToken";
+  const isNewToken = selected === "newToken" || needsToken;
 
   function clearResult() {
     setFirstTitle("");
     setTitle("");
     setPhrase("");
+    setNissanInfoText(null);
     setCopyStatus("");
   }
 
@@ -93,8 +88,9 @@ export default function TokenForm() {
 
 
     if (askingInfo) return;
+    setNissanInfoText(null);
     const fields = new FormData(event.currentTarget);
-    if (selected === "reset" || selected === "resend") {
+    if (selected === "reset" || selected === "resend" || selected === "addRole") {
       const isResend = selected === "resend";
       const brand = String(fields.get("brand"));
       const dealer = String(fields.get("dealer")).trim();
@@ -106,10 +102,39 @@ export default function TokenForm() {
       const fullName = `${formattedName} ${sellerSurname.toLocaleUpperCase("it")}`;
       const formattedBrand = brand.toLocaleUpperCase("it");
       const formattedDealer = dealer.toLocaleUpperCase("it");
+      const titlePrefix = brand === "Renault" ? "MFS WHITELABEL" : formattedBrand;
+      if (selected === "addRole") {
+        setFirstTitle(`${dealerCode.slice(-5)} - ${formattedDealer} - CENSIMENTO UTENTI PVF OKTA`);
+        const partnerSpaceRoles = String(fields.get("partnerSpaceRoles")).trim();
+        const matrixRoles = String(fields.get("matrixRoles")).trim();
+        setTitle(`${titlePrefix} ITALY dealer "${formattedDealer}" user "${fullName}" (Add Role)`);
+        setPhrase([
+          "Hi",
+          "please add role",
+          "",
+          `Full name: ${fullName}`,
+          "",
+          `Email address: ${email}`,
+          `Brand: ${formattedBrand}`,
+          `Dealer number for MFS: ${dealerCode}`,
+          "Country: ITALY (IT/380)",
+          "Language: Italian (it/050)",
+          "",
+          "Role(s):",
+          "",
+          `PARTNER SPACE - ${partnerSpaceRoles}`,
+          `PVF Matrix - ${matrixRoles}`,
+          "",
+          "Token NOT NEEDED",
+        ].join("\n"));
+        setCopyStatus("");
+        return;
+      }
+
       const internalAction = isResend ? "REINVIO CREDENZIALI" : "RESET TOKEN";
       const mfsAction = isResend ? "SEND CREDENTIALS" : "UNLOCK TOKEN";
       setFirstTitle(`${dealerCode.slice(-5)} - ${formattedDealer} - ${internalAction}`);
-      setTitle(`${formattedBrand} ITALY dealer "${formattedDealer}" user "${fullName}" ${mfsAction}`);
+      setTitle(`${titlePrefix} ITALY dealer "${formattedDealer}" user "${fullName}" ${mfsAction}`);
       setPhrase([
         isResend ? "Hi, please send credentials to" : "Hi, please send unlock code",
         "",
@@ -121,31 +146,46 @@ export default function TokenForm() {
         "Country: ITALY (IT380)",
         "Language: Italian (it050)",
       ].join("\n"));
-    } else if (isNewToken && selectedBrand === "Renault") {
-      const dealer = String(fields.get("dealer")).trim();
-      const dealerSuffix = String(fields.get("dealerCode")).trim().slice(-5).toLocaleUpperCase("it");
+    } else if (isNewToken && selectedBrand) {
+      const isNissan = selectedBrand === "Nissan";
+      const dealer = String(fields.get("dealer")).trim().toLocaleUpperCase("it");
+      const dealerCode = String(fields.get("dealerCode")).trim();
       const seller = capitalizeName(String(fields.get("seller")).trim());
       const surname = String(fields.get("sellerSurname")).trim().toLocaleUpperCase("it");
-      setFirstTitle(`${dealerSuffix} - ${dealer.toLocaleUpperCase("it")} - CENSIMENTO UTENTI OKTA`);
-      setTitle(`MFS WHITELABEL ITALY Partner "${dealer.toLocaleUpperCase("it")}" user "${seller} ${surname}" (New User)`);
+      const fullName = `${seller} ${surname}`;
+      const brand = selectedBrand.toLocaleUpperCase("it");
+      setFirstTitle(isNissan
+        ? `${dealerCode.slice(-5)} - ${dealer} - TOKEN NISSAN`
+        : `${dealerCode.slice(-5).toLocaleUpperCase("it")} - ${dealer} - CENSIMENTO UTENTI OKTA`);
+      setTitle(isNissan
+        ? `NISSAN ITALY dealer "${dealer}" user "${fullName}" (New User)`
+        : `MFS WHITELABEL ITALY Partner "${dealer}" user "${fullName}" (New User)`);
+
       const email = String(fields.get("email")).trim();
-      const dealerCode = String(fields.get("dealerCode")).trim();
       const partnerSpaceRoles = String(fields.get("partnerSpaceRoles")).trim();
       const matrixRoles = String(fields.get("matrixRoles"))
         .trim()
         .replace(/(,\s*)(\p{L})/gu, (_, separator: string, initial: string) => separator + initial.toLocaleUpperCase("it"))
         .replace(/\blld\b/gi, "LLD");
-      const address = String(fields.get("address")).trim();
+      const address = String(fields.get("address") ?? "").trim();
       const contactPerson = capitalizeContactName(String(fields.get("contactPerson")).trim());
       const phone = String(fields.get("phone")).trim();
+      const contactLine = `Contact person: ${contactPerson} - tel: ${phone}`;
+      const tokenRequirement = needsToken ? "Token NEEDED" : "Token NOT NEEDED";
+      const contactDetails = [...(needsToken ? [`Address: ${address}`] : []), contactLine];
+      const closing = isNissan
+        ? [...contactDetails, "", tokenRequirement]
+        : [tokenRequirement, "", ...contactDetails];
+      const entity = isNissan ? "NISSAN ITALY" : "MFS WHITELABEL";
+
       setPhrase([
         "Hi",
-        "please create new user in MFS RENAULT IT entity with the following informations:",
+        `please create new user in ${entity} entity with the following informations:`,
         "",
-        `Full name: ${seller} ${surname}`,
+        `Full name: ${fullName}`,
         "",
         `Email address: ${email}`,
-        "Brand: RENAULT",
+        `Brand: ${brand}`,
         `Dealer number for MFS: ${dealerCode}`,
         "Country: ITALY (IT/380)",
         "Language: Italian (it/050)",
@@ -155,28 +195,16 @@ export default function TokenForm() {
         `PARTNER SPACE - ${partnerSpaceRoles}`,
         `PVF Matrix - ${matrixRoles}`,
         "",
-        "Token NEEDED",
-        "",
-        `Address: ${address}`,
-        `Contact person: ${contactPerson} - tel: ${phone}`,
+        ...closing,
       ].join("\n"));
-    } else if (isNewToken && selectedBrand === "Nissan") {
-      const dealer = String(fields.get("dealer")).trim();
-      const dealerCode = String(fields.get("dealerCode")).trim();
-      setFirstTitle(`${dealerCode} - ${dealer.toLocaleUpperCase("it")} - TOKEN NISSAN`);
-      setPhrase(nissanTicketText);
     }
 
     setCopyStatus("");
   }
 
-  const infoFields = (
-    isNewToken && selectedBrand === "Nissan"
-      ? [{ name: "dealerCode", label: "Codice dealer (5 cifre)" }]
-      : isNewToken
-        ? [...dealerFields, ...renaultFields]
-        : dealerFields
-  ).filter(({ name }) => name !== "dealer");
+  const extraInfoFields = isNewToken ? newUserFields : selected === "addRole" ? addRoleFields : [];
+  const infoFields = [...dealerFields, ...extraInfoFields]
+    .filter(({ name }) => name !== "dealer" && (needsToken || name !== "address"));
 
   function requestInfo(form: HTMLFormElement | null) {
     if (!askingInfo) {
@@ -193,7 +221,7 @@ export default function TokenForm() {
       return !knownFields.has(name);
     });
     setAskingInfo(false);
-    setPhrase(missingFields.length ? [
+    const requestText = missingFields.length ? [
       "Salve,",
       "",
       "La preghiamo di indicare quanto segue:",
@@ -208,7 +236,12 @@ export default function TokenForm() {
       "",
       "",
       "Grazie",
-    ].join("\n") : "");
+    ].join("\n") : "";
+    if (isNewToken && selectedBrand === "Nissan") {
+      setNissanInfoText(requestText);
+    } else {
+      setPhrase(requestText);
+    }
     setCopyStatus(missingFields.length ? "" : "Tutte le informazioni sono già disponibili.");
   }
 
@@ -221,17 +254,29 @@ export default function TokenForm() {
     }
   }
 
+  const showNissanInfo = askingInfo || nissanInfoText !== null;
   const resultGroups = !isNewToken
     ? [
         { id: "first", fields: [{ label: "Titolo Jira interna MISD", value: firstTitle }] },
         { id: "second", fields: [{ label: "Titolo Jira MFSHD", value: title }, { label: "Testo", value: phrase }] },
       ]
     : selectedBrand === "Nissan"
-      ? [{ id: "nissan", fields: [{ label: "Titolo Jira interna MISD", value: firstTitle }, { label: "Testo", value: phrase }] }]
+      ? [
+          {
+            id: "nissan",
+            fields: [
+              { label: "Titolo Jira interna MISD", value: firstTitle },
+              ...(showNissanInfo ? [{ label: "Testo", value: nissanInfoText ?? "" }] : []),
+            ],
+          },
+          ...(showNissanInfo ? [] : [
+            { id: "newUserMfs", fields: [{ label: "Titolo Jira MFSHD", value: title }, { label: "Testo", value: phrase }] },
+          ]),
+        ]
       : selectedBrand === "Renault"
         ? [
             { id: "renault", fields: [{ label: "Titolo Jira interna MISD", value: firstTitle }] },
-            { id: "renaultMfs", fields: [{ label: "Titolo Jira MFSHD", value: title }, { label: "Testo", value: phrase }] },
+            { id: "newUserMfs", fields: [{ label: "Titolo Jira MFSHD", value: title }, { label: "Testo", value: phrase }] },
           ]
         : [];
 
@@ -313,50 +358,21 @@ export default function TokenForm() {
                       ))}
                     </div>
                   </fieldset>
-                  <fieldset hidden={selectedBrand !== "Nissan"} disabled={selectedBrand !== "Nissan"} className="space-y-2">
-                    <label className="block">
-                      <span className="mb-0.5 block font-medium">Nome concessionaria</span>
-                      <input
-                        className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-1"
-                        name="dealer"
-                        value={dealerValues.dealer}
-                        onChange={({ currentTarget: input }) => {
-                          const formatted = capitalizeName(input.value);
-                          setDealerValues((values) => ({ ...values, dealer: formatted }));
-                          if (formatted === input.value) return;
-                          const { selectionStart, selectionEnd } = input;
-                          input.value = formatted;
-                          input.setSelectionRange(selectionStart, selectionEnd);
-                        }}
-                        required
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-0.5 block font-medium">Codice dealer (5 cifre)</span>
-                      <input
-                        className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-1"
-                        name="dealerCode"
-                        inputMode="numeric"
-                        pattern="[0-9]{5}"
-                        maxLength={5}
-                        required
-                      />
-                    </label>
-                  </fieldset>
                 </>
               )}
               <fieldset
-                hidden={form === "newToken" && selectedBrand !== "Renault"}
-                disabled={form === "newToken" && selectedBrand !== "Renault"}
+                hidden={form === "newToken" && selectedBrand === null}
+                disabled={form === "newToken" && selectedBrand === null}
                 className="space-y-2"
               >
-                {(form === "newToken" ? [...dealerFields, ...renaultFields] : dealerFields).map(({ name, label, type }) => (
-                  <label key={name} className="block sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-3">
+                {[...dealerFields, ...(form === "newToken" ? newUserFields : addRoleFields)].map(({ name, label, type }) => (
+                  <label key={name} className={(name === "address" && !needsToken) || (form === "dealer" && selected !== "addRole" && addRoleFields.some((field) => field.name === name)) ? "hidden" : "block sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-3"}>
                     <span className="mb-1.5 block font-medium group-has-[[data-reset-results]]:lg:mb-0.5">{label}</span>
                     <input
                       className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-2.5 group-has-[[data-reset-results]]:lg:py-1"
                       name={name}
                       type={type}
+                      disabled={(name === "address" && !needsToken) || (form === "dealer" && selected !== "addRole" && addRoleFields.some((field) => field.name === name))}
                       value={dealerValues[name]}
                       onChange={({ currentTarget: input }) => {
                         let formatted = capitalizeName(input.value);
@@ -423,7 +439,7 @@ export default function TokenForm() {
               <button type="button" onClick={clearAllFields} className="cursor-pointer rounded-lg border border-[#ae9b81] px-3 py-1.5 font-semibold hover:bg-[#eee2ce]">
                 Svuota Campi
               </button>
-              {form === "newToken" && selectedBrand === "Renault" && (
+              {form === "newToken" && selectedBrand !== null && (
                 <button
                   type="button"
                   className="cursor-pointer rounded-lg border border-[#ae9b81] px-3 py-1.5 font-semibold hover:bg-[#eee2ce]"
@@ -465,7 +481,7 @@ export default function TokenForm() {
                     className="mt-2 block w-full resize-y rounded-lg border border-[#ae9b81] bg-[#fffaf0] p-3 font-normal group-has-[[data-reset-results]]:lg:mt-0.5 group-has-[[data-reset-results]]:lg:px-2 group-has-[[data-reset-results]]:lg:py-1 group-has-[[data-reset-results]]:lg:leading-4"
                     value={value}
                     readOnly
-                    rows={label === "Testo" ? (id === "renaultMfs" ? 20 : id === "nissan" ? 16 : 9) : label.startsWith("Titolo") ? 1 : 3}
+                    rows={label === "Testo" ? (id === "newUserMfs" ? 20 : id === "nissan" ? 16 : selected === "addRole" && value ? value.split("\n").length : 9) : label.startsWith("Titolo") ? 1 : 3}
                   />
                 </label>
                 <button
@@ -488,7 +504,7 @@ export default function TokenForm() {
                 {id === "renault" && <div><dt className="inline font-semibold">On HOLD:</dt>{" "}<dd className="inline">Extern</dd></div>}
               </dl>
             )}
-            {id === "renaultMfs" && (
+            {id === "newUserMfs" && (
               <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-x-4 gap-y-0.5 border-l-2 border-[#ae9b81] pl-3 text-sm text-[#685643]">
                 <div><dt className="inline font-semibold">Tipo:</dt>{" "}<dd className="inline">Task</dd></div>
                 <div><dt className="inline font-semibold">Priorità:</dt>{" "}<dd className="inline">P3</dd></div>
