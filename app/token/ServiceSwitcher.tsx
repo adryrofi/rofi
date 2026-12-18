@@ -42,7 +42,7 @@ function TcarField({ name, label, inputMode }: { name: string; label: string; in
           input.value = formatted;
           input.setSelectionRange(selectionStart, selectionEnd);
         }}
-        className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-2.5 lg:py-1"
+        className="w-full rounded-lg border border-[#79a08d] bg-white px-3 py-2.5 lg:py-1"
         required
       />
     </label>
@@ -158,13 +158,13 @@ export default function ServiceSwitcher() {
             aria-controls={id}
             aria-pressed={activeService === id}
             onClick={() => setActiveService(id)}
-            className="relative -mb-px min-w-24 cursor-pointer rounded-t-xl border border-[#c6ad8c] bg-[#eee2ce] px-5 pt-2 pb-1.5 font-serif text-xl font-semibold text-[#6b5138] transition-colors hover:bg-[#e6d5bc] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#765937] aria-pressed:z-10 aria-pressed:border-b-[#fffaf0] aria-pressed:bg-[#fffaf0] aria-pressed:pb-2.5 aria-pressed:text-[#34291e]"
+            className="relative -mb-px min-w-24 cursor-pointer rounded-t-xl border border-[#06442c] bg-white px-5 pt-2 pb-1.5 text-xl font-semibold text-[#06442c] transition-colors hover:bg-[#d7eddf] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#23734f] aria-pressed:z-10 aria-pressed:bg-[#06442c] aria-pressed:pb-2.5 aria-pressed:text-white"
           >
             {label}
           </button>
         ))}
       </div>
-      <div className="rounded-3xl border border-[#d8c8af] bg-[#fffaf0] p-6 shadow-sm sm:p-10 lg:has-[[data-reset-results]]:p-4">
+      <div className="rounded-3xl border border-[#06442c] bg-[#ffffff] p-6 shadow-sm sm:p-10 lg:has-[[data-reset-results]]:p-4">
         <section id="token-service" aria-label="Token" hidden={activeService !== "token-service"}>
           <TokenForm />
         </section>
@@ -176,11 +176,11 @@ export default function ServiceSwitcher() {
                 {tcarOperations.map((operation) => (
                   <label
                     key={operation}
-                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#d8c8af] px-4 py-3 lg:py-1.5 has-[:checked]:border-[#765937] has-[:checked]:bg-[#eee2ce]"
+                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#bad6c7] px-4 py-3 lg:py-1.5 has-[:checked]:border-[#23734f] has-[:checked]:bg-[#dff1e6]"
                   >
                     <input
                       type="checkbox"
-                      className="size-4 accent-[#765937]"
+                      className="size-4 accent-[#23734f]"
                       checked={tcarOperation === operation}
                       onChange={() => {
                         setTcarOperation(tcarOperation === operation ? null : operation);
@@ -199,10 +199,10 @@ export default function ServiceSwitcher() {
                   setCopyStatus("");
                 }}
                 aria-label="Dati per il reset utenza"
-                className="mt-7 space-y-2 border-t border-[#d8c8af] pt-6 lg:mt-3 lg:pt-3"
+                className="mt-7 space-y-2 border-t border-[#bad6c7] pt-6 lg:mt-3 lg:pt-3"
               >
                 {tcarResetFields.map((field) => <TcarField key={field.name} {...field} />)}
-                <button type="submit" className="cursor-pointer rounded-lg bg-[#514031] px-4 py-2.5 font-semibold text-white hover:bg-[#3b2e23] lg:px-3 lg:py-1.5">
+                <button type="submit" className="cursor-pointer rounded-lg bg-[#06442c] px-4 py-2.5 font-semibold text-white hover:bg-[#15583a] lg:px-3 lg:py-1.5">
                   Genera Ticket
                 </button>
               </form>
@@ -214,14 +214,14 @@ export default function ServiceSwitcher() {
                   setCopyStatus("");
                 }}
                 aria-label="Dati per l’attivazione della concessionaria"
-                className="mt-7 space-y-2 border-t border-[#d8c8af] pt-6 lg:mt-3 lg:pt-3"
+                className="mt-7 space-y-2 border-t border-[#bad6c7] pt-6 lg:mt-3 lg:pt-3"
               >
                 {tcarResetFields.slice(0, 2).map((field) => <TcarField key={field.name} {...field} />)}
-                <fieldset className="space-y-2 rounded-lg border border-[#d8c8af] p-3">
+                <fieldset className="space-y-2 rounded-lg border border-[#bad6c7] p-3">
                   <legend className="px-1 font-semibold">Sede legale</legend>
                   {tcarOfficeFields.map((field) => <TcarField key={field.name} {...field} />)}
                 </fieldset>
-                <button type="submit" className="cursor-pointer rounded-lg bg-[#514031] px-4 py-2.5 font-semibold text-white hover:bg-[#3b2e23] lg:px-3 lg:py-1.5">
+                <button type="submit" className="cursor-pointer rounded-lg bg-[#06442c] px-4 py-2.5 font-semibold text-white hover:bg-[#15583a] lg:px-3 lg:py-1.5">
                   Genera Ticket
                 </button>
               </form>
@@ -229,7 +229,7 @@ export default function ServiceSwitcher() {
             {tcarOperation && (
               <div className="min-w-0 space-y-2">
                 {resultGroups.map(({ fields, details }) => (
-                  <section key={fields[0].label} className="space-y-1 rounded-xl bg-[#eee2ce] p-2">
+                  <section key={fields[0].label} className="space-y-1 rounded-xl bg-[#dff1e6] p-2">
                     {fields.map(({ label, rows }) => {
                       const value = (label === "Testo" ? ticket?.text : ticket?.title) ?? "";
                       return (
@@ -237,7 +237,7 @@ export default function ServiceSwitcher() {
                           <label className="block min-w-0 flex-1 font-semibold">
                             {label}
                             <textarea
-                              className="mt-0.5 block w-full resize-y rounded-lg border border-[#ae9b81] bg-[#fffaf0] px-2 py-1 font-normal leading-4"
+                              className="mt-0.5 block w-full resize-y rounded-lg border border-[#79a08d] bg-[#ffffff] px-2 py-1 font-normal leading-4"
                               rows={rows}
                               value={value}
                               readOnly
@@ -245,7 +245,7 @@ export default function ServiceSwitcher() {
                           </label>
                           <button
                             type="button"
-                            className="cursor-pointer rounded-lg bg-[#514031] px-3 py-1.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            className="cursor-pointer rounded-lg bg-[#06442c] px-3 py-1.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label={`Copia ${label}`}
                             disabled={!value}
                             onClick={() => copyTicketField(value)}
@@ -256,7 +256,7 @@ export default function ServiceSwitcher() {
                       );
                     })}
                     {details.length > 0 && (
-                      <dl className="space-y-0.5 border-l-2 border-[#ae9b81] pl-3 text-sm text-[#685643]">
+                      <dl className="space-y-0.5 border-l-2 border-[#79a08d] pl-3 text-sm text-[#315446]">
                         {details.map(([label, value]) => (
                           <div key={label}>
                             <dt className="inline font-semibold">{label}:</dt>{" "}

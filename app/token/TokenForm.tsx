@@ -41,7 +41,7 @@ const addRoleFields = [
 const choices = Object.keys(operationLabels) as Operation[];
 
 const primaryButton =
-  "cursor-pointer disabled:cursor-not-allowed rounded-lg bg-[#514031] px-4 py-2.5 font-semibold text-white group-has-[[data-reset-results]]:lg:px-3 group-has-[[data-reset-results]]:lg:py-1.5 hover:bg-[#3b2e23]";
+  "cursor-pointer disabled:cursor-not-allowed rounded-lg bg-[#06442c] px-4 py-2.5 font-semibold text-white group-has-[[data-reset-results]]:lg:px-3 group-has-[[data-reset-results]]:lg:py-1.5 hover:bg-[#15583a]";
 
 function capitalizeName(value: string) {
   return value.replace(/^(\s*)(\S)(.*)$/u, (_, spaces: string, initial: string, rest: string) =>
@@ -291,11 +291,11 @@ export default function TokenForm() {
           {choices.map((choice) => (
             <label
               key={choice}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#d8c8af] px-4 py-3 group-has-[[data-reset-results]]:lg:py-1.5 has-[:checked]:border-[#765937] has-[:checked]:bg-[#eee2ce]"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#bad6c7] px-4 py-3 group-has-[[data-reset-results]]:lg:py-1.5 has-[:checked]:border-[#23734f] has-[:checked]:bg-[#dff1e6]"
             >
               <input
                 type="checkbox"
-                className="size-4 accent-[#765937]"
+                className="size-4 accent-[#23734f]"
                 checked={choice === selected}
                 onChange={() => {
                   setSelected(choice === selected ? null : choice);
@@ -311,7 +311,7 @@ export default function TokenForm() {
           <form
             key={`${form}-${formVersion}`}
             hidden={selected === null || (form === "newToken") !== isNewToken}
-            className="mt-7 space-y-4 border-t border-[#d8c8af] pt-6 group-has-[[data-reset-results]]:lg:mt-3 group-has-[[data-reset-results]]:lg:space-y-2 group-has-[[data-reset-results]]:lg:pt-3"
+            className="mt-7 space-y-4 border-t border-[#bad6c7] pt-6 group-has-[[data-reset-results]]:lg:mt-3 group-has-[[data-reset-results]]:lg:space-y-2 group-has-[[data-reset-results]]:lg:pt-3"
             onSubmit={generatePhrase}
           >
             <div hidden={askingInfo} onChange={clearResult} className="space-y-4 group-has-[[data-reset-results]]:lg:space-y-2">
@@ -328,7 +328,7 @@ export default function TokenForm() {
                             value={brand}
                             checked={selectedBrand === brand}
                             onChange={() => setSelectedBrand(brand)}
-                            className="size-4 appearance-none rounded-sm border border-[#765937] checked:border-4 checked:bg-[#eee2ce]"
+                            className="size-4 appearance-none rounded-sm border border-[#23734f] checked:border-4 checked:bg-[#dff1e6]"
                             required
                           />
                           {brand}
@@ -350,7 +350,7 @@ export default function TokenForm() {
                             value={brand}
                             checked={selectedBrand === brand}
                             onChange={() => setSelectedBrand(brand)}
-                            className="size-4 appearance-none rounded-sm border border-[#765937] checked:border-4 checked:bg-[#eee2ce]"
+                            className="size-4 appearance-none rounded-sm border border-[#23734f] checked:border-4 checked:bg-[#dff1e6]"
                             required
                           />
                           {brand}
@@ -369,7 +369,7 @@ export default function TokenForm() {
                   <label key={name} className={(name === "address" && !needsToken) || (form === "dealer" && selected !== "addRole" && addRoleFields.some((field) => field.name === name)) ? "hidden" : "block sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-3"}>
                     <span className="mb-1.5 block font-medium group-has-[[data-reset-results]]:lg:mb-0.5">{label}</span>
                     <input
-                      className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-2.5 group-has-[[data-reset-results]]:lg:py-1"
+                      className="w-full rounded-lg border border-[#79a08d] bg-white px-3 py-2.5 group-has-[[data-reset-results]]:lg:py-1"
                       name={name}
                       type={type}
                       disabled={(name === "address" && !needsToken) || (form === "dealer" && selected !== "addRole" && addRoleFields.some((field) => field.name === name))}
@@ -402,7 +402,7 @@ export default function TokenForm() {
                       <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-center gap-3">
                         <span className="font-medium">Nome</span>
                         <input
-                          className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-1"
+                          className="w-full rounded-lg border border-[#79a08d] bg-white px-3 py-1"
                           name="contactPerson"
                           onChange={({ currentTarget: input }) => {
                             const formatted = capitalizeContactName(input.value);
@@ -416,7 +416,7 @@ export default function TokenForm() {
                       </label>
                       <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-center gap-3">
                         <span className="font-medium">Telefono</span>
-                        <input className="w-full rounded-lg border border-[#ae9b81] bg-white px-3 py-1" name="phone" type="tel" required />
+                        <input className="w-full rounded-lg border border-[#79a08d] bg-white px-3 py-1" name="phone" type="tel" required />
                       </label>
                     </div>
                   </fieldset>
@@ -428,7 +428,7 @@ export default function TokenForm() {
                 <legend className="mb-2 font-medium">Seleziona le informazioni che hai già</legend>
                 {infoFields.map(({ name, label }) => (
                   <label key={name} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" name="knownInfo" value={name} className="size-4 accent-[#765937]" />
+                    <input type="checkbox" name="knownInfo" value={name} className="size-4 accent-[#23734f]" />
                     {label}
                   </label>
                 ))}
@@ -436,13 +436,13 @@ export default function TokenForm() {
             )}
             <div className="flex flex-wrap gap-2">
               <button type="submit" disabled={askingInfo || (form === "newToken" && selectedBrand === null)} className={primaryButton + " disabled:opacity-50"}>Genera Ticket</button>
-              <button type="button" onClick={clearAllFields} className="cursor-pointer rounded-lg border border-[#ae9b81] px-3 py-1.5 font-semibold hover:bg-[#eee2ce]">
+              <button type="button" onClick={clearAllFields} className="cursor-pointer rounded-lg border border-[#79a08d] px-3 py-1.5 font-semibold hover:bg-[#dff1e6]">
                 Svuota Campi
               </button>
               {form === "newToken" && selectedBrand !== null && (
                 <button
                   type="button"
-                  className="cursor-pointer rounded-lg border border-[#ae9b81] px-3 py-1.5 font-semibold hover:bg-[#eee2ce]"
+                  className="cursor-pointer rounded-lg border border-[#79a08d] px-3 py-1.5 font-semibold hover:bg-[#dff1e6]"
                   disabled={askingInfo}
                   onClick={({ currentTarget }) => {
                     const fields = currentTarget.form?.elements;
@@ -461,7 +461,7 @@ export default function TokenForm() {
                 type="button"
                 aria-pressed={askingInfo}
                 disabled={form === "newToken" && selectedBrand === null}
-                className={`cursor-pointer rounded-lg border px-3 py-1.5 font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${askingInfo ? "border-[#b68726] bg-[#f7d66c]" : "border-[#ae9b81] hover:bg-[#eee2ce]"}`}
+                className={`cursor-pointer rounded-lg border px-3 py-1.5 font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${askingInfo ? "border-[#b68726] bg-[#f7d66c]" : "border-[#79a08d] hover:bg-[#dff1e6]"}`}
                 onClick={({ currentTarget }) => requestInfo(currentTarget.form)}
               >
                 Chiedi Info
@@ -472,13 +472,13 @@ export default function TokenForm() {
       </div>
       <div className="min-w-0 space-y-2">
         {resultGroups.map(({ id, fields }) => (
-          <section key={id} className="space-y-3 rounded-xl bg-[#eee2ce] p-4 group-has-[[data-reset-results]]:lg:space-y-1 group-has-[[data-reset-results]]:lg:p-2">
+          <section key={id} className="space-y-3 rounded-xl bg-[#dff1e6] p-4 group-has-[[data-reset-results]]:lg:space-y-1 group-has-[[data-reset-results]]:lg:p-2">
             {fields.map(({ label, value }) => (
               <div key={label} className="flex items-end gap-2">
                 <label className="block min-w-0 flex-1 font-semibold">
                   {label}
                   <textarea
-                    className="mt-2 block w-full resize-y rounded-lg border border-[#ae9b81] bg-[#fffaf0] p-3 font-normal group-has-[[data-reset-results]]:lg:mt-0.5 group-has-[[data-reset-results]]:lg:px-2 group-has-[[data-reset-results]]:lg:py-1 group-has-[[data-reset-results]]:lg:leading-4"
+                    className="mt-2 block w-full resize-y rounded-lg border border-[#79a08d] bg-[#ffffff] p-3 font-normal group-has-[[data-reset-results]]:lg:mt-0.5 group-has-[[data-reset-results]]:lg:px-2 group-has-[[data-reset-results]]:lg:py-1 group-has-[[data-reset-results]]:lg:leading-4"
                     value={value}
                     readOnly
                     rows={label === "Testo" ? (id === "newUserMfs" ? 20 : id === "nissan" ? 16 : selected === "addRole" && value ? value.split("\n").length : 9) : label.startsWith("Titolo") ? 1 : 3}
@@ -496,7 +496,7 @@ export default function TokenForm() {
               </div>
             ))}
             {(id === "first" || id === "nissan" || id === "renault") && (
-              <dl className={`border-l-2 border-[#ae9b81] pl-3 text-sm text-[#685643] ${id === "renault" ? "grid grid-cols-2 gap-x-4 gap-y-0.5" : "space-y-0.5"}`}>
+              <dl className={`border-l-2 border-[#79a08d] pl-3 text-sm text-[#315446] ${id === "renault" ? "grid grid-cols-2 gap-x-4 gap-y-0.5" : "space-y-0.5"}`}>
                 <div><dt className="inline font-semibold">Tipo:</dt>{" "}<dd className="inline">TASK</dd></div>
                 <div><dt className="inline font-semibold">Componente:</dt>{" "}<dd className="inline">PVF OKTA</dd></div>
                 <div><dt className="inline font-semibold">Direction:</dt>{" "}<dd className="inline">DSI</dd></div>
@@ -505,7 +505,7 @@ export default function TokenForm() {
               </dl>
             )}
             {id === "newUserMfs" && (
-              <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-x-4 gap-y-0.5 border-l-2 border-[#ae9b81] pl-3 text-sm text-[#685643]">
+              <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-x-4 gap-y-0.5 border-l-2 border-[#79a08d] pl-3 text-sm text-[#315446]">
                 <div><dt className="inline font-semibold">Tipo:</dt>{" "}<dd className="inline">Task</dd></div>
                 <div><dt className="inline font-semibold">Priorità:</dt>{" "}<dd className="inline">P3</dd></div>
                 <div><dt className="inline font-semibold">User eMail Address:</dt>{" "}<dd className="inline break-words">list.teamwill-hd@mobilize-fs.com</dd></div>
@@ -513,7 +513,7 @@ export default function TokenForm() {
               </dl>
             )}
             {id === "second" && (
-              <dl className="space-y-0.5 border-l-2 border-[#ae9b81] pl-3 text-sm text-[#685643]">
+              <dl className="space-y-0.5 border-l-2 border-[#79a08d] pl-3 text-sm text-[#315446]">
                 <div><dt className="inline font-semibold">Tipo:</dt>{" "}<dd className="inline">TASK</dd></div>
                 <div><dt className="inline font-semibold">Priorità:</dt>{" "}<dd className="inline">P3</dd></div>
                 <div><dt className="inline font-semibold">Assegnatario:</dt>{" "}<dd className="inline">automatico</dd></div>
