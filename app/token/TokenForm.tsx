@@ -155,7 +155,7 @@ export default function TokenForm() {
       const fullName = `${seller} ${surname}`;
       const brand = selectedBrand.toLocaleUpperCase("it");
       setFirstTitle(isNissan
-        ? `${dealerCode.slice(-5)} - ${dealer} - TOKEN NISSAN`
+        ? `${dealerCode.slice(-5)} - ${dealer} - CENSIMENTO UTENTI OKTA`
         : `${dealerCode.slice(-5).toLocaleUpperCase("it")} - ${dealer} - CENSIMENTO UTENTI OKTA`);
       setTitle(isNissan
         ? `NISSAN ITALY dealer "${dealer}" user "${fullName}" (New User)`
